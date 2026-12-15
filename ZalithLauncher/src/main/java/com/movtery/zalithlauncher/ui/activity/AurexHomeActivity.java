@@ -1,6 +1,8 @@
 package com.movtery.zalithlauncher.ui.activity;
 
+import android.app.ActivityManager;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.database.Cursor;
@@ -10,6 +12,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.view.Gravity;
@@ -73,6 +76,7 @@ public class AurexHomeActivity extends BaseActivity {
     private int palette = 0;
     private String currentScreen = "Home";
 
+    private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
     private int bg() { return Color.parseColor(PALETTES[palette][1]); }
     private int panel() { return Color.parseColor(PALETTES[palette][2]); }
     private int deep() { return Color.parseColor(PALETTES[palette][3]); }
@@ -202,51 +206,69 @@ public class AurexHomeActivity extends BaseActivity {
         setScreen(l);
     }
 
-    // ---------- shell: top bar + tabs ----------
+    // ---------- shell: HTML side rail + header, native Views ----------
+    private Button railBtn(String label, boolean active, View.OnClickListener l) {
+        Button b = btn(label, active, l);
+        b.setTextSize(13);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(58));
+        lp.setMargins(dp(8), dp(4), dp(8), dp(4)); b.setLayoutParams(lp);
+        return b;
+    }
     private LinearLayout shell(String title) {
         currentScreen = title;
-        LinearLayout root = column();
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.HORIZONTAL);
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{bg(), panel(), bg()}));
+
+        LinearLayout rail = new LinearLayout(this);
+        rail.setOrientation(LinearLayout.VERTICAL);
+        rail.setGravity(Gravity.CENTER_HORIZONTAL);
+        rail.setPadding(dp(6), dp(14), dp(6), dp(12));
+        rail.setBackground(cardBg(Color.argb(210, Color.red(bg()), Color.green(bg()), Color.blue(bg())), accent()));
+        rail.setLayoutParams(new LinearLayout.LayoutParams(dp(104), -1));
+        rail.addView(logoView(dp(58)));
+        TextView railName = text("AUREX", 15, light(), true); railName.setGravity(Gravity.CENTER);
+        rail.addView(railName);
+        String[][] nav = {{"⌂\nHome","Home"},{"▦\nMods","Mods"},{"⚡\nPerformance","Performance"},
+            {"⚙\nSettings","Settings"},{"▣\nInstances","Instances"},{"◉\nAccounts","Accounts"},
+            {"✦\nWardrobe","Wardrobe"},{"ⓘ\nAbout","About"}};
+        for (String[] n : nav) rail.addView(railBtn(n[0], title.equals(n[1]), v -> showScreen(n[1])));
+        rail.addView(spacer());
+        rail.addView(railBtn("◐\nPalette", false, v -> showPaletteDialog()));
+        root.addView(rail);
+
+        LinearLayout main = column();
+        main.setPadding(dp(24), dp(14), dp(24), dp(20));
+        main.setLayoutParams(new LinearLayout.LayoutParams(0, -1, 1));
         LinearLayout top = row();
-        top.addView(logoView(72));
-        top.addView(text("AUREX", 26, light(), true));
-        top.addView(spacer());
+        LinearLayout brand = new LinearLayout(this); brand.setOrientation(LinearLayout.VERTICAL);
+        brand.addView(text("AUREX", 30, textCol(), true));
+        brand.addView(text("LAUNCHER · BY KAIZERSR", 10, light(), true));
+        top.addView(brand); top.addView(spacer());
         MinecraftAccount acc = currentAccountOrNull();
         if (acc != null) {
             LinearLayout pill = row();
-            pill.setBackground(cardBg(deep(), accent()));
-            pill.setPadding(18, 10, 26, 10);
-            pill.addView(avatarView(acc, 56));
-            LinearLayout names = new LinearLayout(this);
-            names.setOrientation(LinearLayout.VERTICAL);
-            names.setPadding(16, 0, 0, 0);
-            names.addView(text(acc.username, 17, textCol(), true));
-            names.addView(text(accountTypeLabel(acc) + " account", 13, light(), false));
-            pill.addView(names);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            lp.setMargins(8, 8, 8, 8); pill.setLayoutParams(lp);
-            pill.setOnClickListener(v -> showAccounts());
+            pill.setBackground(cardBg(deep(), accent())); pill.setPadding(dp(6), dp(5), dp(14), dp(5));
+            pill.addView(avatarView(acc, dp(42)));
+            LinearLayout names = new LinearLayout(this); names.setOrientation(LinearLayout.VERTICAL);
+            names.setPadding(dp(10), 0, 0, 0);
+            names.addView(text(acc.username, 15, textCol(), true));
+            names.addView(text("● " + accountTypeLabel(acc) + " account  ›", 11, light(), false));
+            pill.addView(names); pill.setOnClickListener(v -> showAccounts());
             top.addView(pill);
         } else {
-            top.addView(btn("Guest - Tap to login", false, v -> showAccounts()));
+            top.addView(btn("Login", true, v -> showAccounts()));
         }
-        top.addView(btn("Palettes", false, v -> showPaletteDialog()));
-        top.addView(btn("QUIT", false, v -> finishAffinity()));
-        root.addView(top);
+        top.addView(btn("◐", false, v -> showPaletteDialog()));
+        top.addView(btn("⏻  QUIT", false, v -> finishAffinity()));
+        main.addView(top);
 
-        LinearLayout tabs = row();
-        String[] names = {"Home", "Instances", "Accounts", "Wardrobe", "Mods", "Settings", "About"};
-        for (String n : names) {
-            tabs.addView(btn(n, title.equals(n), v -> showScreen(n)));
-        }
-        HorizontalScrollView hsv = new HorizontalScrollView(this);
-        hsv.setHorizontalScrollBarEnabled(false);
-        hsv.addView(tabs);
-        root.addView(hsv);
-        root.addView(text(title, 30, textCol(), true));
-        LinearLayout content = column();
-        content.setPadding(0, 8, 0, 8);
-        root.addView(content);
-        setScreen(root);
+        ScrollView sv = new ScrollView(this); sv.setFillViewport(true);
+        LinearLayout content = column(); content.setPadding(0, dp(10), 0, dp(24));
+        sv.addView(content); main.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.addView(main);
+        setContentView(root);
         return content;
     }
     private void showScreen(String name) {
@@ -255,6 +277,7 @@ public class AurexHomeActivity extends BaseActivity {
             case "Accounts": showAccounts(); break;
             case "Wardrobe": showWardrobe(); break;
             case "Mods": showMods(); break;
+            case "Performance": showPerformance(); break;
             case "Settings": showSettings(); break;
             case "About": showAbout(); break;
             default: showHome(); break;
@@ -270,54 +293,61 @@ public class AurexHomeActivity extends BaseActivity {
         c.addView(btn("Back", true, v -> showScreen(backTo)));
     }
 
-    // ---------- Home ----------
+    // ---------- Home (HTML hero + saved instances + performance + tools) ----------
     private void showHome() {
         LinearLayout c = shell("Home");
         MinecraftAccount acc = currentAccountOrNull();
         Version v = VersionsManager.INSTANCE.getCurrentVersion();
+        c.addView(text(acc != null ? "Hello, " + acc.username : "Hello, Guest", 30, textCol(), true));
+        c.addView(text(acc != null ? "Your pack is set — renderer, RAM and mods are ready. Just hit PLAY."
+            : "Login first. Your profile will appear here only after login.", 15, light(), false));
+
         LinearLayout hero = card();
-        hero.addView(text(acc != null ? "Hello, " + acc.username : "Hello, Guest", 28, textCol(), true));
-        hero.addView(text(acc != null
-            ? "Ready to play Minecraft Java 1.21.11 with Fabric."
-            : "You are not logged in. Add an account first, then press PLAY.", 16, textCol(), false));
-        if (acc == null) hero.addView(btn("Login / Add account", true, view -> showAccounts()));
+        LinearLayout heroTop = row();
+        heroTop.addView(text("SELECTED INSTANCE", 11, light(), true)); heroTop.addView(spacer());
+        heroTop.addView(btn("Edit instance", false, view -> showInstances()));
+        hero.addView(heroTop);
+        hero.addView(text(v != null ? v.getVersionName() : "No instance yet", 32, textCol(), true));
+        int ram = 2048; try { ram = AllSettings.getRamAllocation().getValue().getValue(); } catch (Exception ignored) {}
+        File[] jars = v == null ? new File[0] : modsDir(v).listFiles((d,n)->n.toLowerCase(Locale.ROOT).endsWith(".jar"));
+        int modCount = jars == null ? 0 : jars.length;
+        hero.addView(text("Java 1.21.11   •   Fabric   •   " + modCount + " mods   •   "
+            + AllSettings.getRenderer().getValue() + "   •   " + ram + " MB RAM", 14, light(), true));
+        Button play = btn("▶   PLAY", true, view -> play());
+        play.setTextSize(24); play.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(72)));
+        hero.addView(play);
+        hero.addView(text("Launches directly into the game. First launch downloads game files.", 13, light(), false));
         c.addView(hero);
 
-        LinearLayout bar = card();
-        bar.addView(text("INSTANCE", 13, light(), true));
-        bar.addView(text(v != null ? v.getVersionName() : "No instance yet", 22, textCol(), true));
-        LinearLayout barRow = row();
-        barRow.addView(btn("Change instance", false, view -> showInstances()));
-        barRow.addView(btn("Create 1.21.11", false, view -> createInstance("1.21.11")));
-        bar.addView(barRow);
-        c.addView(bar);
-
-        LinearLayout playCard = card();
-        playCard.addView(text("PLAY", 13, light(), true));
-        Button play = btn("PLAY" + (v != null ? "  " + v.getVersionName() : ""), true, view -> play());
-        play.setTextSize(26);
-        play.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
-        playCard.addView(play);
-        playCard.addView(text("Launches directly into the game. First launch downloads the game files.", 14, textCol(), false));
-        c.addView(playCard);
-
-        LinearLayout stats = row();
-        int ram = 2048; try { ram = AllSettings.getRamAllocation().getValue().getValue(); } catch (Exception ignored) {}
-        String[] cards = {"Renderer\n" + AllSettings.getRenderer().getValue(), "RAM\n" + ram + " MB",
-            "Palette\n" + PALETTES[palette][0], "Account\n" + (acc != null ? acc.username : "Guest")};
-        for (String t : cards) {
-            LinearLayout sc = card();
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
-            lp.setMargins(6, 10, 6, 10); sc.setLayoutParams(lp);
-            sc.addView(text(t, 16, textCol(), true));
-            stats.addView(sc);
+        LinearLayout sec = row(); sec.addView(text("Saved instances", 20, textCol(), true)); sec.addView(spacer());
+        sec.addView(btn("+ Create new instance", false, view -> showInstances())); c.addView(sec);
+        List<Version> versions = VersionsManager.INSTANCE.getVersions();
+        if (versions.isEmpty()) c.addView(text("No saved instance yet.", 15, light(), false));
+        for (Version ver : versions) {
+            LinearLayout card = card(); LinearLayout r = row();
+            boolean sel = v != null && ver.getVersionName().equals(v.getVersionName());
+            r.addView(text((sel ? "●  " : "○  ") + ver.getVersionName(), 18, textCol(), true)); r.addView(spacer());
+            r.addView(btn(sel ? "Selected" : "Select", sel, view -> {
+                VersionsManager.INSTANCE.saveCurrentVersion(ver.getVersionName()); showHome();
+            }));
+            card.addView(r); c.addView(card);
         }
-        c.addView(stats);
-        LinearLayout quick = row();
-        quick.addView(btn("Wardrobe", false, view -> showWardrobe()));
-        quick.addView(btn("Mods", false, view -> showMods()));
-        quick.addView(btn("Settings", false, view -> showSettings()));
-        c.addView(quick);
+
+        LinearLayout perf = card();
+        perf.addView(text("Performance", 20, textCol(), true));
+        perf.addView(text(Build.MANUFACTURER + " " + Build.MODEL + "  •  " + Runtime.getRuntime().availableProcessors()
+            + " CPU cores  •  " + ram + " MB allocated  •  " + modCount + " mods loaded", 15, light(), false));
+        perf.addView(btn("OPEN PERFORMANCE  ›", true, view -> showPerformance()));
+        c.addView(perf);
+
+        c.addView(text("Tools", 20, textCol(), true));
+        LinearLayout tools = row();
+        tools.addView(btn("Instances", false, view -> showInstances()));
+        tools.addView(btn("Wardrobe", false, view -> showWardrobe()));
+        tools.addView(btn("Mods", false, view -> showMods()));
+        tools.addView(btn("Settings", false, view -> showSettings()));
+        tools.addView(btn("About", false, view -> showAbout()));
+        HorizontalScrollView hsv = new HorizontalScrollView(this); hsv.addView(tools); c.addView(hsv);
     }
 
     private void play() {
@@ -690,6 +720,41 @@ public class AurexHomeActivity extends BaseActivity {
         } catch (Exception e) {
             toast("Failed: " + e.getMessage());
         }
+    }
+
+    // ---------- Performance (real device + engine settings) ----------
+    private void showPerformance() {
+        LinearLayout c = shell("Performance");
+        ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        if (am != null) am.getMemoryInfo(mi);
+        long totalGb = Math.max(1, Math.round(mi.totalMem / 1073741824.0));
+        float refresh = 60f;
+        try { refresh = getWindowManager().getDefaultDisplay().getRefreshRate(); } catch (Exception ignored) {}
+        int ram = 2048; try { ram = AllSettings.getRamAllocation().getValue().getValue(); } catch (Exception ignored) {}
+        LinearLayout card = card();
+        card.addView(text("YOUR MOBILE", 11, light(), true));
+        card.addView(text(Build.MANUFACTURER + " " + Build.MODEL, 26, textCol(), true));
+        card.addView(text("CPU cores: " + Runtime.getRuntime().availableProcessors()
+            + "\nDevice RAM: " + totalGb + " GB\nDisplay: " + Math.round(refresh) + " Hz"
+            + "\nRenderer: " + AllSettings.getRenderer().getValue()
+            + "\nAllocated RAM: " + ram + " MB", 16, light(), false));
+        c.addView(card);
+        LinearLayout actions = row();
+        actions.addView(btn("DEFAULT", false, v -> {
+            AllSettings.getRenderer().put("opengles2").save();
+            try { AllSettings.getRamAllocation().getValue().put(2048).save(); } catch (Exception ignored) {}
+            toast("AUREX default applied"); showPerformance();
+        }));
+        actions.addView(btn("OPTIMIZE", true, v -> {
+            AllSettings.getRenderer().put("opengles2").save();
+            try { Renderers.INSTANCE.setCurrentRenderer(this, "opengles2", true); } catch (Exception ignored) {}
+            try { AllSettings.getRamAllocation().getValue().put(4096).save(); } catch (Exception ignored) {}
+            toast("Optimized: Holy GL4ES + 4096 MB"); showPerformance();
+        }));
+        c.addView(actions);
+        c.addView(text("FPS depends on world, render distance, mods and heat. AUREX does not fake an FPS number here.", 14, light(), false));
+        c.addView(btn("Renderer, RAM and Java settings", false, v -> showSettings()));
     }
 
     // ---------- Settings ----------
