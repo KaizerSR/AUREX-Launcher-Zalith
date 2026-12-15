@@ -55,7 +55,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.movtery.zalithlauncher.ui.activity.AurexHomeActivity"
+            android:name="com.kaizersr.aurex.ui.AurexComposeActivity"
             android:exported="false"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
             android:screenOrientation="sensorLandscape" />
