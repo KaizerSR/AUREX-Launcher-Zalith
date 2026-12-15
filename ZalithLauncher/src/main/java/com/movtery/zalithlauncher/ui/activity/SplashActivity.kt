@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.core.app.ActivityCompat
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.kaizersr.aurex.ui.AurexComposeActivity
 import com.movtery.zalithlauncher.InfoCenter
 import com.movtery.zalithlauncher.InfoDistributor
 import com.movtery.zalithlauncher.R
@@ -137,7 +138,7 @@ class SplashActivity : BaseActivity() {
     }
 
     private fun toMain() {
-        startActivity(Intent(this, AurexHomeActivity::class.java))
+        startActivity(Intent(this, AurexComposeActivity::class.java))
         finish()
     }
 
