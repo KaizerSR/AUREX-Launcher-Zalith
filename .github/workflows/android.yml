@@ -15,7 +15,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Build arm64 debug APK
-        run: chmod +x gradlew && ./gradlew :ZalithLauncher:assembleDebug --stacktrace
+        run: chmod +x gradlew && ./gradlew :ZalithLauncher:assembleDebug -Darch=arm64 --stacktrace
       - name: Rename APK
         run: |
           mkdir -p out
@@ -24,6 +24,9 @@ jobs:
           echo "Using $APK"
           cp "$APK" out/AUREX-Launcher-Beta-v0.1.apk
           ls -lh out/
+          SIZE=$(stat -c%s out/AUREX-Launcher-Beta-v0.1.apk); echo "APK bytes: $SIZE"; test "$SIZE" -lt 190000000
+          $ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs out/AUREX-Launcher-Beta-v0.1.apk | head -5
+          unzip -l out/AUREX-Launcher-Beta-v0.1.apk | grep -E "lib/(arm64|armeabi|x86)" | head -5
       - uses: actions/upload-artifact@v4
         with:
           name: AUREX-Launcher-Beta-v0.1
