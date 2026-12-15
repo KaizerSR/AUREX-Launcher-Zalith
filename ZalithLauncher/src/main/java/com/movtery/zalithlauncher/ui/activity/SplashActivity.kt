@@ -137,7 +137,7 @@ class SplashActivity : BaseActivity() {
     }
 
     private fun toMain() {
-        startActivity(Intent(this, LauncherActivity::class.java))
+        startActivity(Intent(this, AurexHomeActivity::class.java))
         finish()
     }
 
