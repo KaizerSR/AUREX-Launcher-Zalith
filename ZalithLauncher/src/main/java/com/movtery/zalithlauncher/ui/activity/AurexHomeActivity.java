@@ -64,7 +64,7 @@ public class AurexHomeActivity extends BaseActivity {
         palette = getSharedPreferences("aurex", MODE_PRIVATE).getInt("palette", 0);
         if (palette < 0 || palette >= PALETTES.length) palette = 0;
         AccountsManager.INSTANCE.reload();
-        VersionsManager.INSTANCE.refresh("AurexHome");
+        VersionsManager.INSTANCE.refresh("AurexHome", false);
         new AsyncVersionList().getVersionList(versions ->
             EventBus.getDefault().postSticky(new com.movtery.zalithlauncher.event.sticky.MinecraftVersionValueEvent(versions)), false);
         showSplash();
@@ -183,7 +183,7 @@ public class AurexHomeActivity extends BaseActivity {
 
     private void showInstances() {
         LinearLayout c = shell("Instances");
-        VersionsManager.INSTANCE.refresh("AurexInstances");
+        VersionsManager.INSTANCE.refresh("AurexInstances", false);
         List<Version> versions = VersionsManager.INSTANCE.getVersions();
         if (versions.isEmpty()) c.addView(text("No instance yet", 17, textCol(), false));
         for (Version v : versions) {
@@ -199,7 +199,7 @@ public class AurexHomeActivity extends BaseActivity {
                 .setMessage(v.getVersionName())
                 .setPositiveButton("Delete", (d, w) -> {
                     deleteRec(v.getVersionPath());
-                    VersionsManager.INSTANCE.refresh("AurexDelete");
+                    VersionsManager.INSTANCE.refresh("AurexDelete", false);
                     showInstances();
                 })
                 .setNegativeButton("Cancel", null).show()));
@@ -216,7 +216,7 @@ public class AurexHomeActivity extends BaseActivity {
             if (!json.exists()) {
                 try (FileWriter w = new FileWriter(json)) { w.write("{\"id\":\"" + name + "\"}"); }
             }
-            VersionsManager.INSTANCE.refresh("AurexCreate");
+            VersionsManager.INSTANCE.refresh("AurexCreate", false);
             VersionsManager.INSTANCE.saveCurrentVersion(name);
             Toast.makeText(this, "Instance ready: " + name + " - PLAY dabao, game download hoga", Toast.LENGTH_LONG).show();
             showHome();
@@ -273,8 +273,8 @@ public class AurexHomeActivity extends BaseActivity {
         LinearLayout r = row();
         String[][] renderers = {{"Holy GL4ES", "opengles2"}, {"Zink", "vulkan_zink"}, {"Freedreno", "freedreno"}};
         for (String[] ren : renderers) {
-            r.addView(btn(ren[0], ren[1].equals(AllSettings.renderer.getValue()), view -> {
-                AllSettings.renderer.put(ren[1]).save();
+            r.addView(btn(ren[0], ren[1].equals(AllSettings.getRenderer().getValue()), view -> {
+                AllSettings.getRenderer().put(ren[1]).save();
                 try { Renderers.INSTANCE.setCurrentRenderer(this, ren[1], true); } catch (Exception ignored) {}
                 showSettings();
             }));
@@ -298,11 +298,11 @@ public class AurexHomeActivity extends BaseActivity {
         c.addView(seek);
         c.addView(text("Java arguments", 19, textCol(), true));
         EditText args = new EditText(this);
-        args.setText(AllSettings.javaArgs.getValue());
+        args.setText(AllSettings.getJavaArgs().getValue());
         args.setTextColor(textCol());
         c.addView(args);
         c.addView(btn("Save Java arguments", true, view -> {
-            AllSettings.javaArgs.put(args.getText().toString()).save();
+            AllSettings.getJavaArgs().put(args.getText().toString()).save();
             Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
         }));
     }
