@@ -65,7 +65,7 @@ android {
     }
 
     buildTypes {
-        val storageProviderId = "$nameId.storage_provider"
+        val storageProviderId = "$aurexAppId.storage_provider"
 
         getByName("debug") {
             isMinifyEnabled = false
