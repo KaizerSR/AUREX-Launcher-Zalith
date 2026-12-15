@@ -16,6 +16,8 @@ import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.ImageView;
+import android.view.ViewGroup;
 
 import com.movtery.zalithlauncher.feature.accounts.AccountType;
 import com.movtery.zalithlauncher.feature.accounts.AccountsManager;
@@ -102,33 +104,62 @@ public class AurexHomeActivity extends BaseActivity {
         l.setOrientation(LinearLayout.HORIZONTAL); l.setGravity(Gravity.CENTER_VERTICAL);
         return l;
     }
+    private GradientDrawable gradientBg() {
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{bg(), deep(), bg()});
+        return d;
+    }
     private void setScreen(LinearLayout body) {
         ScrollView sv = new ScrollView(this);
-        sv.setBackgroundColor(bg()); sv.addView(body);
+        sv.setBackground(gradientBg()); sv.addView(body);
+        sv.setFillViewport(true);
         setContentView(sv);
+    }
+    private LinearLayout card() {
+        LinearLayout c = column();
+        c.setBackground(cardBg(Color.argb(170, Color.red(deep()), Color.green(deep()), Color.blue(deep())), accent()));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.setMargins(0, 10, 0, 10); c.setLayoutParams(lp);
+        return c;
+    }
+    private ImageView logoView(int size) {
+        ImageView iv = new ImageView(this);
+        iv.setImageResource(com.movtery.zalithlauncher.R.mipmap.ic_launcher);
+        iv.setLayoutParams(new LinearLayout.LayoutParams(size, size));
+        return iv;
     }
 
     private void showSplash() {
         LinearLayout l = column(); l.setGravity(Gravity.CENTER);
+        ImageView iv = logoView(220); l.addView(iv);
         TextView a = text("AUREX", 54, light(), true); a.setGravity(Gravity.CENTER);
         TextView b = text("L A U N C H E R", 18, textCol(), false); b.setGravity(Gravity.CENTER);
         TextView c = text("Made by KaizerSR", 15, textCol(), false); c.setGravity(Gravity.CENTER);
         l.addView(a); l.addView(b); l.addView(c);
         setScreen(l);
-        l.postDelayed(this::showHome, 2200);
+        l.postDelayed(this::showWelcome, 2200);
+    }
+    private void showWelcome() {
+        LinearLayout l = column(); l.setGravity(Gravity.CENTER);
+        l.addView(logoView(180));
+        TextView a = text("Welcome to AUREX", 36, textCol(), true); a.setGravity(Gravity.CENTER);
+        TextView b = text("Your Minecraft Java launcher. Pick an instance, press PLAY, and jump straight into the game.", 17, textCol(), false);
+        b.setGravity(Gravity.CENTER);
+        Button go = btn("GET STARTED", true, v -> showHome()); go.setTextSize(20);
+        l.addView(a); l.addView(b); l.addView(go);
+        setScreen(l);
     }
 
     private LinearLayout shell(String title) {
         LinearLayout root = column();
         LinearLayout top = row();
-        logo = text("AUREX", 26, light(), true);
-        top.addView(logo);
+        top.addView(logoView(72)); logo = text("AUREX", 26, light(), true); top.addView(logo);
         TextView spacer = text("", 14, textCol(), false);
         spacer.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
         top.addView(spacer);
         MinecraftAccount acc = AccountsManager.INSTANCE.getCurrentAccount();
         top.addView(btn(acc != null ? acc.username : "No account", false, v -> showAccounts()));
-        top.addView(btn("Palettes", false, v -> showPalettes()));
+        top.addView(btn("Palettes", false, v -> showPaletteDialog()));
         top.addView(btn("QUIT", false, v -> finishAffinity()));
         root.addView(top);
         LinearLayout tabs = row();
@@ -147,14 +178,38 @@ public class AurexHomeActivity extends BaseActivity {
     private void showHome() {
         LinearLayout c = shell("Home");
         MinecraftAccount acc = AccountsManager.INSTANCE.getCurrentAccount();
-        c.addView(text("Hello, " + (acc != null ? acc.username : "KaizerSR"), 22, textCol(), true));
         Version v = VersionsManager.INSTANCE.getCurrentVersion();
-        c.addView(text(v != null ? "Selected instance: " + v.getVersionName()
-                : "No instance yet - create one in Instances (1.21.11)", 17, textCol(), false));
-        Button play = btn("PLAY", true, view -> play());
-        play.setTextSize(24);
-        c.addView(play);
-        c.addView(text("Target: Minecraft Java 1.21.11 Fabric. Version 26 is not supported on this engine yet.", 14, textCol(), false));
+        LinearLayout hero = card();
+        hero.addView(text("Hello, " + (acc != null ? acc.username : "KaizerSR"), 28, textCol(), true));
+        hero.addView(text("Ready to play Minecraft Java 1.21.11 with Fabric.", 16, textCol(), false));
+        c.addView(hero);
+        LinearLayout bar = card();
+        bar.addView(text("INSTANCE", 13, light(), true));
+        bar.addView(text(v != null ? v.getVersionName() : "No instance yet", 22, textCol(), true));
+        LinearLayout barRow = row();
+        barRow.addView(btn("Change instance", false, view -> showInstances()));
+        barRow.addView(btn("Create 1.21.11", false, view -> createInstance("1.21.11")));
+        bar.addView(barRow);
+        c.addView(bar);
+        LinearLayout playCard = card();
+        playCard.addView(text("PLAY", 13, light(), true));
+        Button play = btn("PLAY  " + (v != null ? v.getVersionName() : ""), true, view -> play());
+        play.setTextSize(26);
+        play.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
+        playCard.addView(play);
+        playCard.addView(text("Launches directly into the game. First launch downloads the game files.", 14, textCol(), false));
+        c.addView(playCard);
+        LinearLayout stats = row();
+        int ram = 2048; try { ram = AllSettings.getRamAllocation().getValue().getValue(); } catch (Exception ignored) {}
+        String[] cards = {"Renderer\n" + AllSettings.getRenderer().getValue(), "RAM\n" + ram + " MB",
+            "Palette\n" + PALETTES[palette][0], "Account\n" + (acc != null ? acc.username : "Local")};
+        for (String t : cards) {
+            LinearLayout sc = card();
+            sc.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+            sc.addView(text(t, 16, textCol(), true));
+            stats.addView(sc);
+        }
+        c.addView(stats);
     }
 
     private void ensureAccount() {
@@ -174,7 +229,7 @@ public class AurexHomeActivity extends BaseActivity {
         ensureAccount();
         Version v = VersionsManager.INSTANCE.getCurrentVersion();
         if (v == null) {
-            Toast.makeText(this, "Pehle Instances me 1.21.11 instance banao", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Create a 1.21.11 instance first", Toast.LENGTH_LONG).show();
             showInstances();
             return;
         }
@@ -218,7 +273,7 @@ public class AurexHomeActivity extends BaseActivity {
             }
             VersionsManager.INSTANCE.refresh("AurexCreate", false);
             VersionsManager.INSTANCE.saveCurrentVersion(name);
-            Toast.makeText(this, "Instance ready: " + name + " - PLAY dabao, game download hoga", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Instance ready: " + name + " - press PLAY to download and launch", Toast.LENGTH_LONG).show();
             showHome();
         } catch (Exception e) {
             Toast.makeText(this, "Create failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
@@ -264,7 +319,7 @@ public class AurexHomeActivity extends BaseActivity {
                 })
                 .setNegativeButton("Cancel", null).show();
         }));
-        c.addView(text("Microsoft / Ely.by sign-in engine ke through hoga, agle step me AUREX screen se.", 14, textCol(), false));
+        c.addView(text("Local accounts work offline. Microsoft and Ely.by sign-in will be added in a later beta.", 14, textCol(), false));
     }
 
     private void showSettings() {
@@ -307,6 +362,16 @@ public class AurexHomeActivity extends BaseActivity {
         }));
     }
 
+    private void showPaletteDialog() {
+        String[] names = new String[PALETTES.length];
+        for (int i = 0; i < PALETTES.length; i++) names[i] = PALETTES[i][0];
+        new AlertDialog.Builder(this).setTitle("Colour palette")
+            .setSingleChoiceItems(names, palette, (d, which) -> {
+                palette = which;
+                getSharedPreferences("aurex", MODE_PRIVATE).edit().putInt("palette", which).apply();
+                d.dismiss(); showHome();
+            }).setNegativeButton("Cancel", null).show();
+    }
     private void showPalettes() {
         LinearLayout c = shell("Palettes");
         for (int i = 0; i < PALETTES.length; i++) {
