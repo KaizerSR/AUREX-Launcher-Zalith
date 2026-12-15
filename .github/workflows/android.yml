@@ -15,7 +15,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Build arm64 debug APK
-        run: ./gradlew :ZalithLauncher:assembleDebug --stacktrace
+        run: chmod +x gradlew && ./gradlew :ZalithLauncher:assembleDebug --stacktrace
       - name: Rename APK
         run: |
           mkdir -p out
