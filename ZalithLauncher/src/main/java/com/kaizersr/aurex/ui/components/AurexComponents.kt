@@ -17,7 +17,7 @@ import com.movtery.zalithlauncher.R
 @Composable fun AurexBackground(content:@Composable BoxScope.()->Unit){val c=LocalAurexPalette.current;Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(c.surface.copy(.85f),c.bg,c.ink),center=Offset(900f,0f),radius=1400f)),content=content)}
 @Composable fun AurexLogo(size:Dp=54.dp){Image(painterResource(R.drawable.aurex_logo),null,Modifier.size(size).clip(RoundedCornerShape(size*.24f)))}
 fun aurexIcon(name:String):ImageVector{val b=ImageVector.Builder(name,24.dp,24.dp,24f,24f)
- fun p(d:String){b.addPath(PathData(d),fill=SolidColor(Color.Black))}
+ fun p(d:String){b.addPath(fill=SolidColor(Color.Black)){val tok=d.split(" ").filter{it.isNotEmpty()};var i=0;while(i<tok.size){when(tok[i]){"M"->{moveTo(tok[i+1].toFloat(),tok[i+2].toFloat());i+=3}"L"->{lineTo(tok[i+1].toFloat(),tok[i+2].toFloat());i+=3}"Z"->{close();i+=1}"A"->{lineTo(tok[i+6].toFloat(),tok[i+7].toFloat());i+=8}else->i+=1}}}}
  when(name){
   "home"->p("M4 11 L12 4 L20 11 L18 11 L18 20 L14 20 L14 14 L10 14 L10 20 L6 20 L6 11 Z")
   "mods"->p("M12 3 L20 7 L20 17 L12 21 L4 17 L4 7 Z M12 12 L20 7 L12 3 L4 7 Z")
