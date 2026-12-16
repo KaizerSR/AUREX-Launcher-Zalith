@@ -1,7 +1,30 @@
 package com.kaizersr.aurex.ui.theme
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
-data class AurexPalette(val id:String,val name:String,val sub:String,val onAccent:Color,val bg:Color,val surface:Color,val deep:Color,val accent:Color,val pink:Color,val pale:Color)
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.*
+import androidx.compose.ui.unit.*
+import com.movtery.zalithlauncher.R
+val Archivo=FontFamily(Font(R.font.archivo,FontWeight.Normal),Font(R.font.archivo,FontWeight.Medium),Font(R.font.archivo,FontWeight.SemiBold),Font(R.font.archivo,FontWeight.Bold),Font(R.font.archivo,FontWeight.ExtraBold),Font(R.font.archivo,FontWeight.Black))
+val PlexMono=FontFamily(Font(R.font.ibm_plex_mono,FontWeight.Normal),Font(R.font.ibm_plex_mono,FontWeight.Medium),Font(R.font.ibm_plex_mono_semibold,FontWeight.SemiBold))
+object AurexType{
+ val display=TextStyle(Archivo,FontWeight.Black,34.sp,38.sp,(-0.5).sp)
+ val title=TextStyle(Archivo,FontWeight.ExtraBold,24.sp,28.sp)
+ val heading=TextStyle(Archivo,FontWeight.Bold,17.sp,21.sp)
+ val body=TextStyle(Archivo,FontWeight.Medium,14.sp,19.sp)
+ val small=TextStyle(Archivo,FontWeight.SemiBold,12.sp,16.sp)
+ val label=TextStyle(PlexMono,FontWeight.SemiBold,10.sp,13.sp,1.2.sp)
+ val mono=TextStyle(PlexMono,FontWeight.Medium,12.sp,16.sp)
+ val nav=TextStyle(Archivo,FontWeight.ExtraBold,10.sp,12.sp)
+}
+object AurexSpace{val xs=4.dp;val sm=8.dp;val md=14.dp;val lg=20.dp;val xl=28.dp;val rail=88.dp;val radius=20.dp}
+data class AurexPalette(val id:String,val name:String,val sub:String,val onAccent:Color,val bg:Color,val surface:Color,val deep0:Color,val accent:Color,val pink:Color,val pale:Color){
+ val deep get()=lerp(bg,Color.Black,.38f); val ink get()=lerp(bg,Color.Black,.58f)
+ val surface2 get()=lerp(surface,bg,.38f); val accentDark get()=lerp(accent,deep0,.42f)
+ val muted get()=lerp(pale,surface,.32f); val faint get()=lerp(pale,surface,.52f)
+ val soft get()=lerp(pale,pink,.26f); val line get()=pink.copy(.20f); val ok=Color(0xFF7DE8A8)
+}
 private fun p(id:String,n:String,s:String,on:Long,c:List<Long>)=AurexPalette(id,n,s,Color(on),Color(c[0]),Color(c[1]),Color(c[2]),Color(c[3]),Color(c[4]),Color(c[5]))
 val AurexPalettes=listOf(
 p("crimson","Crimson Night","AUREX DEFAULT",0xFFFFFFFF,listOf(0xFF2B010B,0xFF540012,0xFF8F001A,0xFFD4193C,0xFFFF6B7A,0xFFFFE7EA)),
