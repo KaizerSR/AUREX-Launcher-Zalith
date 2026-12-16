@@ -9,7 +9,7 @@ import com.movtery.zalithlauncher.R
 val Archivo=FontFamily(Font(R.font.archivo,FontWeight.Normal),Font(R.font.archivo,FontWeight.Medium),Font(R.font.archivo,FontWeight.SemiBold),Font(R.font.archivo,FontWeight.Bold),Font(R.font.archivo,FontWeight.ExtraBold),Font(R.font.archivo,FontWeight.Black))
 val PlexMono=FontFamily(Font(R.font.ibm_plex_mono,FontWeight.Normal),Font(R.font.ibm_plex_mono,FontWeight.Medium),Font(R.font.ibm_plex_mono_semibold,FontWeight.SemiBold))
 object AurexType{
- val display=TextStyle(Archivo,FontWeight.Black,34.sp,38.sp,(-0.5).sp)
+ val display=TextStyle(fontFamily=Archivo,fontWeight=FontWeight.Black,fontSize=34.sp,lineHeight=38.sp,letterSpacing=(-0.5).sp)
  val title=TextStyle(fontFamily=Archivo,fontWeight=FontWeight.ExtraBold,fontSize=24.sp,lineHeight=28.sp)
  val heading=TextStyle(fontFamily=Archivo,fontWeight=FontWeight.Bold,fontSize=17.sp,lineHeight=21.sp)
  val body=TextStyle(fontFamily=Archivo,fontWeight=FontWeight.Medium,fontSize=14.sp,lineHeight=19.sp)
