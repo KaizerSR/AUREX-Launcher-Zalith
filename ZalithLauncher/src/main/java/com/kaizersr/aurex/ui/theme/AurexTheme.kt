@@ -10,13 +10,13 @@ val Archivo=FontFamily(Font(R.font.archivo,FontWeight.Normal),Font(R.font.archiv
 val PlexMono=FontFamily(Font(R.font.ibm_plex_mono,FontWeight.Normal),Font(R.font.ibm_plex_mono,FontWeight.Medium),Font(R.font.ibm_plex_mono_semibold,FontWeight.SemiBold))
 object AurexType{
  val display=TextStyle(Archivo,FontWeight.Black,34.sp,38.sp,(-0.5).sp)
- val title=TextStyle(Archivo,FontWeight.ExtraBold,24.sp,28.sp)
- val heading=TextStyle(Archivo,FontWeight.Bold,17.sp,21.sp)
- val body=TextStyle(Archivo,FontWeight.Medium,14.sp,19.sp)
- val small=TextStyle(Archivo,FontWeight.SemiBold,12.sp,16.sp)
- val label=TextStyle(PlexMono,FontWeight.SemiBold,10.sp,13.sp,1.2.sp)
- val mono=TextStyle(PlexMono,FontWeight.Medium,12.sp,16.sp)
- val nav=TextStyle(Archivo,FontWeight.ExtraBold,10.sp,12.sp)
+ val title=TextStyle(fontFamily=Archivo,fontWeight=FontWeight.ExtraBold,fontSize=24.sp,lineHeight=28.sp)
+ val heading=TextStyle(fontFamily=Archivo,fontWeight=FontWeight.Bold,fontSize=17.sp,lineHeight=21.sp)
+ val body=TextStyle(fontFamily=Archivo,fontWeight=FontWeight.Medium,fontSize=14.sp,lineHeight=19.sp)
+ val small=TextStyle(fontFamily=Archivo,fontWeight=FontWeight.SemiBold,fontSize=12.sp,lineHeight=16.sp)
+ val label=TextStyle(fontFamily=PlexMono,fontWeight=FontWeight.SemiBold,fontSize=10.sp,lineHeight=13.sp,letterSpacing=1.2.sp)
+ val mono=TextStyle(fontFamily=PlexMono,fontWeight=FontWeight.Medium,fontSize=12.sp,lineHeight=16.sp)
+ val nav=TextStyle(fontFamily=Archivo,fontWeight=FontWeight.ExtraBold,fontSize=10.sp,lineHeight=12.sp)
 }
 object AurexSpace{val xs=4.dp;val sm=8.dp;val md=14.dp;val lg=20.dp;val xl=28.dp;val rail=88.dp;val radius=20.dp}
 data class AurexPalette(val id:String,val name:String,val sub:String,val onAccent:Color,val bg:Color,val surface:Color,val deep0:Color,val accent:Color,val pink:Color,val pale:Color){
