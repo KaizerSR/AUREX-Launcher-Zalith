@@ -14,13 +14,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Build arm64 debug APK
-        run: chmod +x gradlew && ./gradlew :ZalithLauncher:assembleDebug -Darch=arm64 --stacktrace
+      - name: Build arm64 release APK
+        run: chmod +x gradlew && ./gradlew :ZalithLauncher:assembleRelease -Darch=arm64 --stacktrace
       - name: Rename APK
         run: |
           mkdir -p out
-          APK=$(find ZalithLauncher/build/outputs/apk/debug -name "*arm64*.apk" | head -1)
-          if [ -z "$APK" ]; then APK=$(find ZalithLauncher/build/outputs/apk/debug -name "*.apk" | head -1); fi
+          APK=$(find ZalithLauncher/build/outputs/apk/release -name "*arm64*.apk" | head -1)
+          if [ -z "$APK" ]; then APK=$(find ZalithLauncher/build/outputs/apk/release -name "*.apk" | head -1); fi
           echo "Using $APK"
           cp "$APK" out/AUREX-Launcher-Beta-v0.1.apk
           ls -lh out/
